@@ -20,9 +20,9 @@
   (set-face-attribute 'default nil :family "JetBrainsMono Nerd Font")
 #+end_src
 
------
-
 ** 1: Package Management
+
+*** Initialize and install use-package
 #+begin_src elisp
   (require 'package)
   (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/"))
@@ -36,31 +36,25 @@
 
   (setopt use-package-always-ensure t)
 #+end_src
+
 *** Quality Packages
 #+begin_src elisp
   (use-package marginalia :init (marginalia-mode 1))
 
-  (use-package rainbow-delimiters
-    :hook (prog-mode . rainbow-delimiters-mode))
-
-  (use-package kaolin-themes
-    :config (load-theme 'kaolin-aurora t))
-
-  (use-package hl-todo :hook (prog-mode . hl-todo-mode))
-
-  (use-package colorful-mode
-    :custom
-    (colorful-use-prefix t)
-    (colorful-only-strings 'only-prog)
-    :config (global-colorful-mode t))
-
+  (use-package kaolin-themes :config (load-theme 'kaolin-aurora t))
+  
   (use-package olivetti
     :custom (olivetti-body-width 100)
     :hook ((org-mode . olivetti-mode)
    	 (org-agenda-mode . olivetti-mode)))
 #+end_src
 
-** 2: File Management
+** 2: Text Editing
+#+begin_src elisp
+  (setopt standard-indent 2)
+#+end_src
+
+** 3: File Management
 #+begin_src elisp
   (setopt
    auto-save-timeout 60
@@ -72,9 +66,7 @@
   (when (file-exists-p custom-file) (load custom-file)) ;; Load custom file
 #+end_src
 
------
-
-** 3: Org Mode
+** 4: Org Mode
 #+begin_src elisp
   (setopt org-directory "~/org")
   (require 'org-tempo)
@@ -99,6 +91,7 @@
                             :height (nth i font-sizes)
                             :weight 'bold))))
 #+end_src
+
 *** Org Agenda
 #+begin_src elisp
   (setopt
@@ -119,12 +112,14 @@
 
   ;; (use-package org-super-agenda :config (org-super-agenda-mode t))
 #+end_src
+
 *** Org Habit
 #+begin_src elisp
   (require 'org-habit)
   (add-to-list 'org-modules 'org-habit)
   (setopt org-habit-graph-column 50)
 #+end_src
+
 *** Org Roam
 Zettelkasten Implementation
 #+begin_src elisp
@@ -133,6 +128,7 @@ Zettelkasten Implementation
     (org-roam-db-location (concat org-directory "/org-roam.db"))
     :config (org-roam-db-autosync-mode))
 #+end_src
+
 *** Org Download
 #+begin_src elisp
   (use-package org-download :after org
@@ -148,9 +144,8 @@ Zettelkasten Implementation
       ;;       (("s-d" . org-download-screenshot)
       ;;        ("s-y" . org-download-yank))))
 #+end_src
------
 
-** 4: Keybindings
+** 5: Keybindings
 
 *** My Text Editing Rules
 
@@ -183,6 +178,7 @@ Zettelkasten Implementation
   	   (funcall fn b e)))
   	((char-after) (funcall fn (point) (1+ (point))))))
 #+end_src
+
 **** Smart Helpers for NORMAL state
 #+begin_src elisp
   ;; Smart helpers
@@ -202,6 +198,7 @@ Zettelkasten Implementation
     "Replace active region, word, or char at point with yank."
     (interactive) (z/smart-delete) (yank)) ; (z/act-on-thing #'meow-replace
 #+end_src
+
 **** Leader Key Helpers
 #+begin_src elisp
   (defun z/delete-comment(arg)
@@ -210,7 +207,6 @@ Zettelkasten Implementation
     (let ((kill-ring kill-ring)) (kill-comment arg))
     (message "Comment deleted!"))
 
-  ;; For Leader Keys
   (defun z/write-or-save-buffer()
     "Write scratch buffer or save the current buffer in visited file."
     (interactive)
@@ -221,222 +217,289 @@ Zettelkasten Implementation
         (set-visited-file-name file-name)
         (set-buffer-modified-p nil))))
 
-  (defun z/kill-current-buffer()
-    "Kill current active buffer dwim."
+  (defun z/kill-all-buffers()
+    "Kill all buffers."
+  (interactive) (mapc 'kill-buffer (buffer-list)))
+
+  (defun z/kill-other-buffers()
+    "Kill all buffers except the current one."
     (interactive)
-    (kill-buffer (current-buffer))
-    (message "Current buffer killed!"))
+    (mapc 'kill-buffer (delq (current-buffer) (buffer-list))))
 #+end_src
+
 *** Jump Search: Flash
 #+begin_src elisp
   (use-package flash
     :config (flash-isearch-mode)
     :custom (flash-multi-window t))
 #+end_src
+
 *** Modal: Meow
 #+begin_src elisp
-   (use-package meow :custom
-     (meow-display-thing-help nil)
-     (meow-char-thing-table
-      '((?s  . symbol)
-        (?\" . string)
-        (?l  . line)
-        (?f  . defun)
-        (?S  . sentence)
-        (?p  . paragraph)
-        (?b  . buffer)
-        (?\( . round)  (?\) . round)
-        (?\[ . square) (?\] . square)
-        (?\{ . curly)  (?\} . curly)
-        ;; Registered
-        (?w . word)
-        (?u . url)
-        (?\' . quoted)
-        (?\< . arrow) (?\> . arrow)
-        (?d . do/end) (?e . do/end)))
+  (use-package meow :custom
+    (meow-display-thing-help nil)
+    (meow-char-thing-table
+     '((?s  . symbol)
+       (?\" . string)
+       (?l  . line)
+       (?f  . defun)
+       (?S  . sentence)
+       (?p  . paragraph)
+       (?b  . buffer)
+       (?\( . round)  (?\) . round)
+       (?\[ . square) (?\] . square)
+       (?\{ . curly)  (?\} . curly)
+       ;; Registered
+       (?w . word)
+       (?u . url)
+       (?\' . quoted)
+       (?\< . arrow) (?\> . arrow)
+       (?d . do/end) (?e . do/end)))
 
-     :config
-     (meow-thing-register 'word 'word 'word)
-     (meow-thing-register 'url 'url 'url)
-     (meow-thing-register 'arrow '(pair ("<") (">")) '(pair ("<") (">")))
-     (meow-thing-register 'do/end '(pair ("do") ("end")) '(pair ("do") ("end")))
+    :config
+    (meow-thing-register 'word 'word 'word)
+    (meow-thing-register 'url 'url 'url)
+    (meow-thing-register 'arrow '(pair ("<") (">")) '(pair ("<") (">")))
+    (meow-thing-register 'do/end '(pair ("do") ("end")) '(pair ("do") ("end")))
 
-     (meow-define-keys 'insert '("j" . z/jk-insert-exit))
-     (meow-motion-define-key
-      '("j" . meow-next)
-      '("k" . meow-prev)
-      '("<escape>" . ignore))
-     
-     (meow-normal-define-key
-      '("f" . flash-jump)
-      
-      '("h" . left-char)
-      '("j" . next-line)
-      '("k" . previous-line)
-      '("l" . right-char)
+    (meow-define-keys 'insert '("j" . z/jk-insert-exit))
 
-      '("w" . forward-word)
-      '("W" . meow-next-word)
-      '("b" . backward-word)
-      '("B" . meow-back-word)
-
-      '(";" . meow-reverse)
-      '("-" . negative-argument)
-      '("x" . meow-line)
-
-      '("1" . meow-expand-1)
-      '("2" . meow-expand-2)
-      '("3" . meow-expand-3)
-      '("4" . meow-expand-4)
-      '("5" . meow-expand-5)
-      '("6" . meow-expand-6)
-      '("7" . meow-expand-7)
-      '("8" . meow-expand-8)
-      '("9" . meow-expand-9)
-      '("0" . meow-expand-0)
-
-      '("m"   . meow-inner-of-thing)
-      '("M"   . meow-bounds-of-thing)
-      '("M-m" . meow-end-of-thing)
-      '("M-M" . meow-beginning-of-thing)
-
-      '("d" . z/smart-delete)
-      '("D" . delete-char)
-      '("c" . z/smart-change)
-      '("C" . (lambda(arg) (interactive "p") (delete-char arg) (meow-insert)))
-      '("K" . z/smart-kill)
-      '("r" . z/smart-replace)
-
-      '("J" . join-line)
-      '("M-d" . duplicate-dwim)
-
-      ;; Grab Selection
-      '("g" . meow-grab)
-      '("G" . meow-pop-grab)
-      '("S" . meow-sync-grab)
-      '("s" . meow-swap-grab)
-      
-      '("i" . meow-insert)
-      '("a" . (lambda() (interactive) (meow-insert) (meow-right)))
-      '("A" . (lambda() (interactive) (meow-insert) (end-of-line)))
-      '("I" . (lambda() (interactive) (beginning-of-line-text) (meow-insert)))
-      '("O" . meow-open-above)
-      '("o" . meow-open-below)
-
-      '(":" . meow-goto-line)
-      '("%" . meow-query-replace)
-      '("&" . meow-query-replace-regexp)
-
-      '("/b" . comment-box)
-      '("/d" . z/delete-comment)
-      '("/k" . kill-comment)
-      '("//" . comment-line)
-
-      '("." . meow-find-ref))
-
-     (meow-leader-define-key
-      '("SPC" . meow-last-buffer)
-      '("w" . z/write-or-save-buffer)
-      '("k" . z/kill-current-buffer)
-      
-      ;; Register
-      '("." . point-to-register)
-      '("j" . jump-to-register)
-      ;; Bookmark
-      '("bb" . bookmark-set)
-      '("J"  . bookmark-jump)
-      '("bm" . bookmark-bmenu-list)
-
-      ;; Files
-      '("R" . recentf)
-      '("f" . find-file)
-      '("M-f" . find-file-read-only)
-
-      ;; Explorer
-      '("d" . dired-jump)
-
-      ;; Insert Text
-      '("ic" . insert-char)
-      '("ir" . insert-register)
-      '("if" . insert-file)
-      '("ib" . insert-buffer)
-
-      ;; Append
-      '("af" . append-to-file)
-      '("ar" . increment-register)
-      '("ab" . append-to-buffer)
-
-      ;; LSP
-      '("xr" . xref-find-references)
-      '("xd" . xref-find-definitions)
-      '("x," . xref-go-back)
-      '("x." . xref-go-forward)
-
-      '("oa" . org-agenda)
-      '("oc" . org-capture)
-
-      ;; Org roam
-      '("nf" . org-roam-node-find)
-      '("na" . org-roam-alias-add)
-      '("ni" . org-roam-node-insert)
-      
-      ;; download(image url)
-      '("odd" . org-download-image)
-      '("odD" . org-download-delete)
-      '("odr" . org-download-rename-at-point)
-      '("odR" . org-download-rename-last-file)
-
-      ;; Project
-      '("pf" . project-find-file)
-      '("pe" . project-eshell)
-      '("p&" . project-async-shell-command)
-      '("pd" . project-dired)
-      '("pc" . project-compile)
-
-      '("l" . display-line-numbers-mode))
-     (meow-global-mode))
+    (meow-global-mode))
 #+end_src
 
------
-
-** 5: Version Control
+**** Motion key definitions
 #+begin_src elisp
-  (use-package magit)
+  (meow-motion-define-key '("j" . meow-next)
+  			'("k" . meow-prev)
+  			'("<escape>" . ignore))
+#+end_src
+
+**** Normal key definitions
+#+begin_src elisp
+  (meow-normal-define-key
+   '("f" . flash-jump)
+   
+   '("h" . left-char)
+   '("j" . next-line)
+   '("k" . previous-line)
+   '("l" . right-char)
+
+   '("w" . forward-word)
+   '("W" . meow-next-word)
+   '("b" . backward-word)
+   '("B" . meow-back-word)
+
+   '(";" . meow-reverse)
+   '("-" . negative-argument)
+   '("x" . meow-line)
+
+   '("1" . meow-expand-1)
+   '("2" . meow-expand-2)
+   '("3" . meow-expand-3)
+   '("4" . meow-expand-4)
+   '("5" . meow-expand-5)
+   '("6" . meow-expand-6)
+   '("7" . meow-expand-7)
+   '("8" . meow-expand-8)
+   '("9" . meow-expand-9)
+   '("0" . meow-expand-0)
+
+   '("m"   . meow-inner-of-thing)
+   '("M"   . meow-bounds-of-thing)
+   '("M-m" . meow-end-of-thing)
+   '("M-M" . meow-beginning-of-thing)
+
+   '("d" . z/smart-delete)
+   '("D" . delete-char)
+   '("c" . z/smart-change)
+   '("C" . (lambda(arg) (interactive "p") (delete-char arg) (meow-insert)))
+   '("K" . z/smart-kill)
+   '("r" . z/smart-replace)
+
+   '("J" . join-line)
+   '("M-d" . duplicate-dwim)
+
+   ;; Grab Selection
+   '("g" . meow-grab)
+   '("G" . meow-pop-grab)
+   '("S" . meow-sync-grab)
+   '("s" . meow-swap-grab)
+   
+   '("i" . meow-insert)
+   '("a" . (lambda() (interactive) (meow-insert) (meow-right)))
+   '("A" . (lambda() (interactive) (meow-insert) (end-of-line)))
+   '("I" . (lambda() (interactive) (beginning-of-line-text) (meow-insert)))
+   '("O" . meow-open-above)
+   '("o" . meow-open-below)
+
+   '(":" . meow-goto-line)
+   '("%" . meow-query-replace)
+   '("&" . meow-query-replace-regexp)
+
+   '("/b" . comment-box)
+   '("/d" . z/delete-comment)
+   '("/k" . kill-comment)
+   '("//" . comment-line)
+
+   '("." . meow-find-ref))
+#+end_src
+
+**** Leader key definitions
+#+begin_src elisp
+  (meow-leader-define-key
+   '("SPC" . meow-last-buffer)
+   '("w" . z/write-or-save-buffer)
+   '("k" . kill-current-buffer)
+   
+   ;; Register
+   '("." . point-to-register)
+   '("j" . jump-to-register)
+   ;; Bookmark
+   '("bb" . bookmark-set)
+   '("J"  . bookmark-jump)
+   '("bm" . bookmark-bmenu-list)
+
+   ;; Files
+   '("R" . recentf)
+   '("f" . find-file)
+   '("M-f" . find-file-read-only)
+
+   ;; Explorer
+   '("d" . dired-jump)
+
+   ;; Insert Text
+   '("ic" . insert-char)
+   '("ir" . insert-register)
+   '("if" . insert-file)
+   '("ib" . insert-buffer)
+
+   ;; Append
+   '("af" . append-to-file)
+   '("ar" . increment-register)
+   '("ab" . append-to-buffer)
+
+   ;; LSP
+   '("xr" . xref-find-references)
+   '("xd" . xref-find-definitions)
+   '("x," . xref-go-back)
+   '("x." . xref-go-forward)
+
+   '("oa" . org-agenda)
+   '("oc" . org-capture)
+
+   ;; Org roam
+   '("nf" . org-roam-node-find)
+   '("na" . org-roam-alias-add)
+   '("ni" . org-roam-node-insert)
+   
+   ;; download(image url)
+   '("odd" . org-download-image)
+   '("odD" . org-download-delete)
+   '("odr" . org-download-rename-at-point)
+   '("odR" . org-download-rename-last-file)
+
+   ;; Project
+   '("pf" . project-find-file)
+   '("pe" . project-eshell)
+   '("p&" . project-async-shell-command)
+   '("pd" . project-dired)
+   '("pc" . project-compile)
+
+   '("l" . display-line-numbers-mode))
 #+end_src
 
 ** 6: Development Environment
-*** C/C++
+*** Programming
+**** C/C++
 #+begin_src elisp
   (use-package cc-mode :ensure nil
-    :custom
-    (c-basic-offset 2)
-    (c-default-style "linux")
     :mode ("\\.cpp\\'" . c++-mode)
+    :custom (c-basic-offset 2) (c-default-style "linux")
     :hook (c-mode . subword-mode) (c++-mode . subword-mode))
 
-  ;; Language Server Protocol
-  (use-package eglot :ensure nil
-    :custom (eglot-autoshutdown t)
-    :hook ((c-mode c++-mode) . eglot-ensure))
-
-  ;; Completion
-  (use-package corfu
-    :hook (after-init . global-corfu-mode)
-    :custom
-    (corfu-auto t)
-    (corfu-auto-delay 0.2)
-    (corfu-auto-prefix 2))
-
-  ;; Documentation and signatures
-  (use-package eldoc :ensure nil
-    :hook (eglot-managed-mode . eldoc-mode))
-
-  ;; Syntax diagnostics
-  (use-package flymake :ensure nil
-    :hook (eglot-managed-mode . flymake-mode))
+  (use-package cmake-mode :mode ("CMakeLists\\.txt\\'" "\\.cmake\\'"))
 #+end_src
-
-*** JavaScript
+**** Nix
+#+begin_src elisp
+  (use-package nix-mode :ensure nil :mode "\\.nix\\'")
+#+end_src
+**** JavaScript
 #+begin_src elisp
   (setopt js-indent-level 2)
+  (use-package js-jsx-mode :ensure nil :mode "\\.jsx\\'" "\\.astro\\'")
+#+end_src
+**** HTML/SVG
+#+begin_src elisp
+  (use-package html-mode :ensure nil :mode "\\.html\\'" "\\.svg\\'")
+#+end_src
+**** CSS
+#+begin_src elisp
+  (setopt css-indent-offset 2)
+#+end_src
+**** Lua
+#+begin_src elisp
+  (setopt lua-indent-level 2)
+#+end_src
+-----
+
+*** Completion
+#+begin_src elisp
+  (use-package corfu :custom
+    (corfu-auto t) ; Popup while typing
+    (corfu-auto-prefix 2) ; ... after two characters
+    (corfu-cycle t) ; Wrap around at the ends of the list
+    (corfu-preselect 'prompt) ; Nothing is selected until you press TAB
+    (corfu-popupinfo-delay '(0.5 . 0.2)) ; Documentation popup; first, later delay
+    (tab-always-indent 'complete) ; TAB indents, or completes if already indented
+    :init (global-corfu-mode) (corfu-popupinfo-mode))
+ #+end_src
+
+*** Language Server Protocol
+#+begin_src elisp
+  (use-package eglot :ensure nil
+    :custom
+    (eglot-autoshutdown t) ; Stop the server with its last buffer
+    (eglot-ensure t) ; Do not freeze Emacs while a server starts.
+    :hook ((c-mode c++-mode nix-mode) . eglot-ensure))
+#+end_src
+
+*** Helpers
+**** Documentation and signatures
+#+begin_src elisp
+  (use-package eldoc :ensure nil :hook (eglot-managed-mode . eldoc-mode))
+#+end_src
+**** Syntax diagnostics
+  #+begin_src elisp
+  (use-package flymake :ensure nil :hook (eglot-managed-mode . flymake-mode))
+  #+end_src
+
+*** Programming hooks
+**** Highlights TODO keywords
+#+begin_src elisp
+  (use-package hl-todo :hook (prog-mode . hl-todo-mode))
+#+end_src
+**** Color code matching pairs of (), [], {} (and sometimes HTML/XML tags) based on their nesting depth.
+#+begin_src elisp
+  (use-package rainbow-delimiters :hook (prog-mode . rainbow-delimiters-mode))
+  #+end_src
+**** Indentation guide-bars
+#+begin_src elisp
+  (use-package indent-bars :hook (prog-mode . indent-bars-mode))
+#+end_src
+
+**** Previews colors in real time inside buffers.
+#+begin_src elisp
+  (use-package colorful-mode :custom
+    (colorful-use-prefix t)
+    (colorful-only-strings 'only-prog)
+    :config (global-colorful-mode t))
+#+end_src
+
+*** AI Agent
+#+begin_src elisp
+  (use-package agent-shell :ensure t)
+#+end_src
+*** Version Control
+#+begin_src elisp
+  (use-package magit)
 #+end_src
